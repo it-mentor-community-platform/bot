@@ -5,7 +5,12 @@ from urllib.parse import urlparse
 import logging
 
 from src.google_sheet import google_sheet_client
-
+from src.google_sheet.constants.project_reviews_prices_constants import (
+    PROJECT_REVIEWS_PRICES_COL_INDEX,
+    PROJECT_REVIEWS_PRICES_MENTOR_COL_INDEX,
+    PROJECT_REVIEWS_PRICES_LANGUAGE_COL_INDEX,
+    PROJECT_REVIEWS_PRICES_PRICE_COL_INDEX,
+)
 
 from src.google_sheet.dto.interview_question_category_dto import (
     InterviewQuestionCategory,
@@ -17,6 +22,7 @@ from src.google_sheet.dto.interview_question_timestamp_dto import (
 from src.google_sheet.dto.interview_info_dto import InterviewInfo
 
 from src.google_sheet.dto.project_dto import Project
+from src.google_sheet.dto.project_review_price_dto import ProjectReviewPrice
 from src.google_sheet.dto.review_dto import Review
 
 from src.google_sheet.constants.interview_collection_sheet_constants import (
@@ -51,6 +57,7 @@ from src.google_sheet.constants.projects_reviews_sheet_constants import (
     REVIEW_REVEIW_LINK_COL_INDEX,
     REVIEW_REVIEW_TYPE_COL_INDEX,
 )
+from src.handler.util import PROJECT_RUSSIAN_NAMES
 
 log = logging.getLogger(__name__)
 
@@ -87,7 +94,9 @@ def add_project(project_name: str, language: str, link: str):
     )
 
 
-def get_interview_question_by_id(question_id: int, lang: str) -> InterviewQuestion | None:
+def get_interview_question_by_id(
+    question_id: int, lang: str
+) -> InterviewQuestion | None:
     questions = (
         interview_java_questions
         if lang.lower() == "java"
@@ -199,6 +208,36 @@ def get_reviews_data() -> list[Review]:
         )
 
     return review_data
+
+
+def get_project_review_prices() -> list[ProjectReviewPrice]:
+    log.info("Parsing projects reviews prices Google spreadsheet")
+
+    projects_review_prices_sheet = google_sheet_client.get_guaranteed_reviews_sheet()
+    rows: list[list[Any]] = projects_review_prices_sheet.get_all_values(
+        combine_merged_cells=True
+    )
+
+    project_review_prices: list[ProjectReviewPrice] = []
+
+    for row in rows:
+        if row[PROJECT_REVIEWS_PRICES_COL_INDEX] in PROJECT_RUSSIAN_NAMES.values():
+            mentor_name, mentor_telegram_username = row[
+                PROJECT_REVIEWS_PRICES_MENTOR_COL_INDEX
+            ].split(" ")
+            languages = row[PROJECT_REVIEWS_PRICES_LANGUAGE_COL_INDEX].split(", ")
+            for language in languages:
+                project_review_prices.append(
+                    ProjectReviewPrice(
+                        project_name=row[PROJECT_REVIEWS_PRICES_COL_INDEX],
+                        language=language,
+                        mentor_telegram_username=mentor_telegram_username,
+                        mentor_name=mentor_name,
+                        price=row[PROJECT_REVIEWS_PRICES_PRICE_COL_INDEX],
+                    )
+                )
+
+    return project_review_prices
 
 
 def _update_interview_questions(lang: str) -> None:

@@ -1,4 +1,6 @@
-from pg import DB
+from pg import DB, Error as PGError
+
+from dataclasses import asdict
 
 from src.config.env import (
     POSTGRES_USER,
@@ -7,6 +9,7 @@ from src.config.env import (
     POSTGRES_HOST,
     POSTGRES_PORT,
 )
+from src.google_sheet.dto.project_review_price_dto import ProjectReviewPrice
 
 db = DB(
     dbname=POSTGRES_DB,
@@ -35,3 +38,32 @@ def find_reply_by_language_and_project(language: str, project: str) -> str | Non
         return rows_by_language[0]["message"]
 
     return None
+
+
+def update_project_review_prices(
+    project_review_prices: list[ProjectReviewPrice],
+) -> list[ProjectReviewPrice]:
+    rows = [asdict(review_price) for review_price in project_review_prices]
+    try:
+        db.begin()
+        db.query("""
+        TRUNCATE TABLE "Project_review_prices"
+        """)
+        for row in rows:
+            db.insert("Project_review_prices", row)
+        db.commit()
+    except PGError as e:
+        db.rollback()
+        raise e
+
+    saved_rows = db.query('SELECT * FROM "Project_review_prices"').dictresult()
+    return [
+        ProjectReviewPrice(
+            project_name = row["project_name"],
+            language = row["language"],
+            mentor_telegram_username = row["mentor_telegram_username"],
+            mentor_name = row["mentor_name"],
+            price = row["price"],
+        )
+        for row in saved_rows
+    ]

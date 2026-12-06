@@ -7,6 +7,9 @@ from src.config import env
 from src.google_sheet.constants.interview_collection_sheet_constants import (
     SUMMARY_SHEET_TITLE,
 )
+from src.google_sheet.constants.project_reviews_prices_constants import (
+    PROJECT_REVIEWS_PRICES_SHEET_TITLE,
+)
 from src.google_sheet.constants.projects_reviews_sheet_constants import (
     PROJECTS_SHEET,
     REVIEWS_SHEET,
@@ -48,6 +51,15 @@ def get_interviews_sheet(lang: str, editable: bool = False) -> Worksheet:
         else env.PYTHON_INTERVIEW_COLLECTION_SPREADSHEET_ID
     )
 
+    return client.open_by_key(spreadsheet_id).worksheet(SUMMARY_SHEET_TITLE)
+
+
+def get_guaranteed_reviews_sheet() -> Worksheet:
+    client = gspread.auth.service_account_from_dict(
+        service_account_key,
+        scopes=READONLY_SCOPES,
+    )
+    spreadsheet_id = env.GUARANTEED_REVIEWS_SPREADSHEET_ID
     return client.open_by_key(spreadsheet_id).worksheet(
-        SUMMARY_SHEET_TITLE
+        PROJECT_REVIEWS_PRICES_SHEET_TITLE
     )

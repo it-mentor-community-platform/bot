@@ -45,6 +45,10 @@ from src.handler.update_interview_questions_popularity_handler import (
     UPDATE_INTERVIEW_QUESTIONS_POPULARITY,
     update_questions_popularity,
 )
+from src.handler.update_review_prices_handler import (
+    update_review_prices,
+    UPDATE_REVIEW_PRICE_COMMAND_NAME,
+)
 from src.metrics.telegram_instrumentation import instrument_application
 from src.metrics.metrics_endpoint import metrics_app
 from src.adapter_client import fetch_and_process_tasks
@@ -95,6 +99,7 @@ async def start_bot() -> None:
     )
     ai_handler = CommandHandler(AI_COMMAND, ask_ai)
     run_tests_handler = CommandHandler(RUN_TESTS_COMMAND_NAME, run_tests)
+    update_review_prices_handler = CommandHandler(UPDATE_REVIEW_PRICE_COMMAND_NAME, update_review_prices)
 
     application.add_handler(add_project_handler)
     application.add_handler(search_interviews_with_question_handler)
@@ -105,6 +110,7 @@ async def start_bot() -> None:
     application.add_handler(update_finished_projects_handler)
     application.add_handler(ai_handler)
     application.add_handler(run_tests_handler)
+    application.add_handler(update_review_prices_handler)
     application.add_error_handler(error_handler)
 
     async with application:
