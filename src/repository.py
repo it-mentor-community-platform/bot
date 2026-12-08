@@ -59,11 +59,29 @@ def update_project_review_prices(
     saved_rows = db.query('SELECT * FROM "Project_review_prices"').dictresult()
     return [
         ProjectReviewPrice(
-            project_name = row["project_name"],
-            language = row["language"],
-            mentor_telegram_username = row["mentor_telegram_username"],
-            mentor_name = row["mentor_name"],
-            price = row["price"],
+            project_name=row["project_name"],
+            language=row["language"],
+            mentor_telegram_username=row["mentor_telegram_username"],
+            mentor_name=row["mentor_name"],
+            price=row["price"],
         )
         for row in saved_rows
+    ]
+
+
+def get_project_review_prices(language: str, project: str) -> list[ProjectReviewPrice]:
+    query = db.query(f"""
+        SELECT * FROM "Project_review_prices" 
+        WHERE project_name='{project}' AND language='{language}'
+    """)
+    rows = query.dictresult()
+    return [
+        ProjectReviewPrice(
+            project_name=row["project_name"],
+            language=row["language"],
+            mentor_telegram_username=row["mentor_telegram_username"],
+            mentor_name=row["mentor_name"],
+            price=row["price"],
+        )
+        for row in rows
     ]

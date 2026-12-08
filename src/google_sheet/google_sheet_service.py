@@ -230,7 +230,7 @@ def get_project_review_prices() -> list[ProjectReviewPrice]:
                 project_review_prices.append(
                     ProjectReviewPrice(
                         project_name=row[PROJECT_REVIEWS_PRICES_COL_INDEX],
-                        language=language,
+                        language=language.lower(),
                         mentor_telegram_username=mentor_telegram_username,
                         mentor_name=mentor_name,
                         price=row[PROJECT_REVIEWS_PRICES_PRICE_COL_INDEX],
