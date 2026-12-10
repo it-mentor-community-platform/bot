@@ -13,6 +13,7 @@ from src.google_sheet import google_sheet_service
 from src import repository
 from src.github import github_client
 from src.handler.util import normalize_github_repository_url
+from src.placeholders_handler import resolve_template
 
 ADD_PROJECT_COMMAND_NAME = "addproject"
 
@@ -100,18 +101,20 @@ async def add_project(update: Update, context: ContextTypes.DEFAULT_TYPE):
         student_message is not None
     ), "Replied to message, i.e. student message with project link cannot be None"
 
-    bot_reply_text = repository.find_reply_by_language_and_project(
+    reply_template = repository.find_reply_by_language_and_project(
         language, project_name
     )
 
-    if bot_reply_text is None:
+    if reply_template is None:
         log.error(
             f"{ADD_PROJECT_COMMAND_NAME} for project '{project_name}' and '{language}' didn't find suitable reply"
         )
         await reply_with_error("Сообщение по заданным критериям не найдено")
         return
 
-    bot_reply_text = bot_reply_text.replace("\\n", "\n")
+    reply_template = reply_template.replace("\\n", "\n")
+
+    reply_message = resolve_template(reply_template, args, student_message)
 
     projects_reviews_collection_chat_id = env.PROJECTS_REVIEWS_COLLECTION_CHAT_ID
 
@@ -151,7 +154,6 @@ async def add_project(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return
     if not project_link.lower().startswith(("http://", "https://")):
         project_link = "https://" + project_link
-
     try:
         google_sheet_service.add_project(project_name, language, project_link)
 
@@ -172,7 +174,7 @@ async def add_project(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         _ = await context.bot.send_message(
             chat_id=chat.id,
-            text=bot_reply_text,
+            text=reply_message,
             reply_to_message_id=student_message.id,
             parse_mode=ParseMode.MARKDOWN_V2,
         )
