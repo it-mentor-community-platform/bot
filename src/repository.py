@@ -51,12 +51,12 @@ def update_project_review_prices(
         """)
         for row in rows:
             db.insert("Project_review_prices", row)
+        saved_rows = db.query('SELECT * FROM "Project_review_prices"').dictresult()
         db.commit()
     except PGError as e:
         db.rollback()
         raise e
 
-    saved_rows = db.query('SELECT * FROM "Project_review_prices"').dictresult()
     return [
         ProjectReviewPrice(
             project_name=row["project_name"],
