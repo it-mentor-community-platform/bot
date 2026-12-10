@@ -6,7 +6,7 @@ import logging
 
 from src.google_sheet import google_sheet_client
 from src.google_sheet.constants.project_reviews_prices_constants import (
-    PROJECT_REVIEWS_PRICES_COL_INDEX,
+    PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX,
     PROJECT_REVIEWS_PRICES_MENTOR_COL_INDEX,
     PROJECT_REVIEWS_PRICES_LANGUAGE_COL_INDEX,
     PROJECT_REVIEWS_PRICES_PRICE_COL_INDEX,
@@ -221,7 +221,7 @@ def get_project_review_prices() -> list[ProjectReviewPrice]:
     project_review_prices: list[ProjectReviewPrice] = []
 
     for row in rows:
-        if row[PROJECT_REVIEWS_PRICES_COL_INDEX] in PROJECT_RUSSIAN_NAMES.values():
+        if row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX] in PROJECT_RUSSIAN_NAMES.values():
             mentor_name, mentor_telegram_username = row[
                 PROJECT_REVIEWS_PRICES_MENTOR_COL_INDEX
             ].split(" ")
@@ -229,7 +229,7 @@ def get_project_review_prices() -> list[ProjectReviewPrice]:
             for language in languages:
                 project_review_prices.append(
                     ProjectReviewPrice(
-                        project_name=row[PROJECT_REVIEWS_PRICES_COL_INDEX],
+                        project_name=row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX],
                         language=language.lower(),
                         mentor_telegram_username=mentor_telegram_username,
                         mentor_name=mentor_name,
