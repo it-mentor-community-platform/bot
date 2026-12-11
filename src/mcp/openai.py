@@ -31,6 +31,7 @@ def call_llm(user_input: str, allowed_tools: list[str], model: ResponsesModel) -
                 "Never describe what you could do or plan to do instead of doing it"
                 "If the request is clearly unrelated, say briefly what you can help with"
                 "Do not ask follow-up questions. If nothing relevant is found, say so plainly"
+                "Never use tables in responses including Markdown, HTML tables, and other tabular representations"
                 "Reply in the language of the user's message"
             ),
             model=model,
