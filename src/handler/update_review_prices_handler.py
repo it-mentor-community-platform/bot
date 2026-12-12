@@ -1,16 +1,12 @@
 import asyncio
 import logging
 from dataclasses import dataclass
-from collections import defaultdict
-from re import M
 import textwrap
 
-from google.auth import default
 from telegram import Update, ChatMember
 from telegram.constants import ChatMemberStatus, ParseMode
 from telegram.ext import ContextTypes
 
-from src.config import constants
 from src.google_sheet.dto.project_review_price_dto import ProjectReviewPrice
 from src.google_sheet import google_sheet_service
 from src.handler import util
