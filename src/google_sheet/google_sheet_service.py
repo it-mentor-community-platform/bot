@@ -57,7 +57,7 @@ from src.google_sheet.constants.projects_reviews_sheet_constants import (
     REVIEW_REVEIW_LINK_COL_INDEX,
     REVIEW_REVIEW_TYPE_COL_INDEX,
 )
-from src.handler.util import PROJECT_RUSSIAN_NAMES
+from src.config import constants
 
 log = logging.getLogger(__name__)
 
@@ -221,7 +221,10 @@ def get_project_review_prices() -> list[ProjectReviewPrice]:
     project_review_prices: list[ProjectReviewPrice] = []
 
     for row in rows:
-        if row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX] in PROJECT_RUSSIAN_NAMES.values():
+        if (
+            row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX]
+            in constants.PROJECT_RUSSIAN_NAMES.values()
+        ):
             mentor_name, mentor_telegram_username = row[
                 PROJECT_REVIEWS_PRICES_MENTOR_COL_INDEX
             ].split(" ")
