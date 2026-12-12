@@ -225,7 +225,8 @@ def get_project_review_prices() -> list[ProjectReviewPrice]:
     for _, row in enumerate(rows):
         project = row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX]
 
-        if project not in constants.PROJECT_RUSSIAN_NAMES.values():
+        if str(project).lower() not in constants.PROJECT_NAMES_RUSSIAN:
+            log.info(f"project {project} not in {constants.PROJECT_NAMES_RUSSIAN}")
             continue
 
         mentor_name, mentor_telegram_username = row[
@@ -235,7 +236,7 @@ def get_project_review_prices() -> list[ProjectReviewPrice]:
         for language in languages:
             project_review_prices.append(
                 ProjectReviewPrice(
-                    project_name=project,
+                    project_name=_to_canonical_name(project),
                     language=language.lower(),
                     mentor_telegram_username=mentor_telegram_username,
                     mentor_name=mentor_name,
@@ -499,3 +500,23 @@ def _is_link(x: int | float | str | None | Any) -> bool:
         return x_str.startswith("http")
     except Exception:
         return False
+
+
+def _to_canonical_name(project: constants.ProjectName) -> str:
+    match project.lower():
+        case constants.PROJECT_HANGMAN_RUSSIAN:
+            return constants.PROJECT_HANGMAN
+        case constants.PROJECT_SIMULATION_RUSSIAN:
+            return constants.PROJECT_SIMULATION
+        case constants.PROJECT_CURRENCY_EXCHANGE_RUSSIAN:
+            return constants.PROJECT_CURRENCY_EXCHANGE
+        case constants.PROJECT_TENNIS_SCOREBOARD_RUSSIAN:
+            return constants.PROJECT_TENNIS_SCOREBOARD
+        case constants.PROJECT_WEATHER_VIEWER_RUSSIAN:
+            return constants.PROJECT_WEATHER_VIEWER
+        case constants.PROJECT_CLOUD_FILE_STORAGE_RUSSIAN:
+            return constants.PROJECT_CLOUD_FILE_STORAGE
+        case constants.PROJECT_TASK_TRACKER_RUSSIAN:
+            return constants.PROJECT_TASK_TRACKER
+        case _:
+            return project
