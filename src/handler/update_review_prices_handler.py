@@ -1,27 +1,31 @@
 import asyncio
 import logging
 from dataclasses import dataclass
-from collections import defaultdict
+import textwrap
 
 from telegram import Update, ChatMember
 from telegram.constants import ChatMemberStatus, ParseMode
 from telegram.ext import ContextTypes
-from pg import Error as PGError
 
 from src.google_sheet.dto.project_review_price_dto import ProjectReviewPrice
-from src.google_sheet.google_sheet_service import get_project_review_prices
-from src.repository import update_project_review_prices
+from src.google_sheet import google_sheet_service
+from src.handler import util
+from src.repository import entities, repository
 
 UPDATE_REVIEW_PRICE_COMMAND_NAME = "updatereviewprices"
 
 log = logging.getLogger(__name__)
 
 
-@dataclass(frozen=True, slots=True)
-class ReviewPricesReport:
-    reviews_by_language: dict[str, list[ProjectReviewPrice]]
-    mentors_count: int
-    prices_count: int
+@dataclass
+class Mentor:
+    username: str
+    name: str
+    price: str | None
+
+
+type MentorsByProject = dict[str, list[Mentor]]
+type ProjectsByLanguage = dict[str, MentorsByProject]
 
 
 async def update_review_prices(
@@ -63,22 +67,68 @@ async def update_review_prices(
         await reply_with_error("У вас нет прав на использование данной команды")
         return
 
-    projects_review_prices = get_project_review_prices()
-    try:
-        saved_rows = update_project_review_prices(projects_review_prices)
-    except PGError:
-        log.exception("Failed to update Project_review_prices table.")
+    projects_review_prices = google_sheet_service.get_project_review_prices()
+    successful = repository.update_project_review_prices(
+        list(map(_to_db_entity, projects_review_prices))
+    )
+    if not successful:
         await reply_with_error("Не удалось обновить таблицу с ценами на ревью проектов")
+        return
 
     _ = await context.bot.delete_message(
         chat_id=chat.id,
         message_id=command_message.id,
     )
 
-    review_price_report = _form_report(saved_rows)
-    reply_message = _form_success_message(review_price_report)
+    projects_by_language: ProjectsByLanguage = {}
 
-    await context.bot.send_message(chat_id=update.effective_chat.id, text=reply_message, parse_mode=ParseMode.HTML)
+    for review_info in projects_review_prices:
+        projects = projects_by_language.setdefault(
+            review_info.language.capitalize(), {}
+        )
+        mentors = projects.setdefault(review_info.project_name, [])
+        mentors.append(
+            Mentor(
+                username=review_info.mentor_telegram_username,
+                name=review_info.mentor_name,
+                price=review_info.price,
+            )
+        )
+
+    log.info(projects_by_language)
+
+    language_blocks: list[str] = []
+    for language, projects in projects_by_language.items():
+        project_blocks: list[str] = []
+
+        for project, mentors in projects.items():
+            mentor_prices = ", ".join(
+                map(lambda x: f"{x.name} {x.username}({x.price})", mentors)
+            )
+            project_blocks.append(
+                util.escape_special_chars(f"{project} - {mentor_prices}")
+            )
+
+        language_blocks.append(f"*{language}*\n\n{"\n\n".join(project_blocks)}")
+
+    mentors = {x.mentor_telegram_username.lower() for x in projects_review_prices}
+
+    header = textwrap.dedent(util.escape_special_chars(f"""
+    Обновление БД с ценами на ревью проектов прошло успешно
+
+    Всего менторов - {len(mentors)}, всего цен - {len(projects_review_prices)}
+
+    """))
+
+    message = header + "\n\n".join(language_blocks)
+
+    _ = await context.bot.send_message(
+        chat_id=chat.id,
+        text=message,
+        parse_mode=ParseMode.MARKDOWN_V2,
+        message_thread_id=command_message.message_thread_id,
+        disable_web_page_preview=True,
+    )
 
 
 def is_admin(user: ChatMember) -> bool:
@@ -88,48 +138,11 @@ def is_admin(user: ChatMember) -> bool:
     )
 
 
-def _form_report(project_review_prices: list[ProjectReviewPrice]) -> ReviewPricesReport:
-    reviews_by_language = defaultdict(list[ProjectReviewPrice])
-    mentors: set[str] = set()
-
-    for review_price in project_review_prices:
-        reviews_by_language[review_price.language].append(review_price)
-        mentors.add(review_price.mentor_telegram_username)
-
-    return ReviewPricesReport(
-        reviews_by_language=reviews_by_language,
-        mentors_count=len(mentors),
-        prices_count=len(project_review_prices),
+def _to_db_entity(obj: ProjectReviewPrice) -> entities.ProjectReviewPrice:
+    return entities.ProjectReviewPrice(
+        project_name=obj.project_name,
+        language=obj.language,
+        mentor_telegram_username=obj.mentor_telegram_username,
+        mentor_name=obj.mentor_name,
+        price=obj.price,
     )
-
-
-def _form_success_message(
-    review_price_report: ReviewPricesReport
-) -> str:
-    messages = [
-        "Обновление БД с ценами на ревью проектов прошло успешно.\n",
-        (
-            f"\nВсего менторов - {review_price_report.mentors_count}, "
-            f"всего цен - {review_price_report.prices_count}.\n"
-        ),
-    ]
-
-    for language, review_prices in review_price_report.reviews_by_language.items():
-        messages.append(f"<b>\n{language}\n</b>")
-
-        projects: dict[str, list[str]] = defaultdict(list)
-
-        for review_price in review_prices:
-
-            mentor = (
-                f"{review_price.mentor_name} "
-                f"{review_price.mentor_telegram_username}"
-                f"({review_price.price})"
-            )
-
-            projects[review_price.project_name].append(mentor)
-
-        for project_name, mentors in projects.items():
-            messages.append(f"\n{project_name} - {', '.join(mentors)}\n")
-
-    return "".join(messages)

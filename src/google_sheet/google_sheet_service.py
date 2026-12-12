@@ -57,7 +57,7 @@ from src.google_sheet.constants.projects_reviews_sheet_constants import (
     REVIEW_REVEIW_LINK_COL_INDEX,
     REVIEW_REVIEW_TYPE_COL_INDEX,
 )
-from src.handler.util import PROJECT_RUSSIAN_NAMES
+from src.config import constants
 
 log = logging.getLogger(__name__)
 
@@ -214,28 +214,34 @@ def get_project_review_prices() -> list[ProjectReviewPrice]:
     log.info("Parsing projects reviews prices Google spreadsheet")
 
     projects_review_prices_sheet = google_sheet_client.get_guaranteed_reviews_sheet()
+
+    # Col[Row[Any]]
     rows: list[list[Any]] = projects_review_prices_sheet.get_all_values(
         combine_merged_cells=True
     )
 
     project_review_prices: list[ProjectReviewPrice] = []
 
-    for row in rows:
-        if row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX] in PROJECT_RUSSIAN_NAMES.values():
-            mentor_name, mentor_telegram_username = row[
-                PROJECT_REVIEWS_PRICES_MENTOR_COL_INDEX
-            ].split(" ")
-            languages = row[PROJECT_REVIEWS_PRICES_LANGUAGE_COL_INDEX].split(", ")
-            for language in languages:
-                project_review_prices.append(
-                    ProjectReviewPrice(
-                        project_name=row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX],
-                        language=language.lower(),
-                        mentor_telegram_username=mentor_telegram_username,
-                        mentor_name=mentor_name,
-                        price=row[PROJECT_REVIEWS_PRICES_PRICE_COL_INDEX],
-                    )
+    for _, row in enumerate(rows):
+        project = row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX]
+
+        if str(project).lower() not in constants.PROJECT_NAMES_RUSSIAN:
+            continue
+
+        mentor_name, mentor_telegram_username = row[
+            PROJECT_REVIEWS_PRICES_MENTOR_COL_INDEX
+        ].split(" ")
+        languages = row[PROJECT_REVIEWS_PRICES_LANGUAGE_COL_INDEX].split(", ")
+        for language in languages:
+            project_review_prices.append(
+                ProjectReviewPrice(
+                    project_name=_to_canonical_name(project),
+                    language=language.lower(),
+                    mentor_telegram_username=mentor_telegram_username,
+                    mentor_name=mentor_name,
+                    price=row[PROJECT_REVIEWS_PRICES_PRICE_COL_INDEX],
                 )
+            )
 
     return project_review_prices
 
@@ -493,3 +499,23 @@ def _is_link(x: int | float | str | None | Any) -> bool:
         return x_str.startswith("http")
     except Exception:
         return False
+
+
+def _to_canonical_name(project: constants.ProjectName) -> str:
+    match project.lower():
+        case constants.PROJECT_HANGMAN_RUSSIAN:
+            return constants.PROJECT_HANGMAN
+        case constants.PROJECT_SIMULATION_RUSSIAN:
+            return constants.PROJECT_SIMULATION
+        case constants.PROJECT_CURRENCY_EXCHANGE_RUSSIAN:
+            return constants.PROJECT_CURRENCY_EXCHANGE
+        case constants.PROJECT_TENNIS_SCOREBOARD_RUSSIAN:
+            return constants.PROJECT_TENNIS_SCOREBOARD
+        case constants.PROJECT_WEATHER_VIEWER_RUSSIAN:
+            return constants.PROJECT_WEATHER_VIEWER
+        case constants.PROJECT_CLOUD_FILE_STORAGE_RUSSIAN:
+            return constants.PROJECT_CLOUD_FILE_STORAGE
+        case constants.PROJECT_TASK_TRACKER_RUSSIAN:
+            return constants.PROJECT_TASK_TRACKER
+        case _:
+            return project

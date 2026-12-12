@@ -124,8 +124,10 @@ def get_question_id(message: Message) -> int:
 
     return int(match.group())
 
+
 def get_language_from_message(message: Message) -> str:
     assert message.text is not None
     if "qp" in message.text.lower():
         return "python"
     return "java"
+

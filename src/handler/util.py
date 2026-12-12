@@ -9,22 +9,9 @@ from mistune.renderers.html import HTMLRenderer
 from mistune.plugins.formatting import strikethrough
 from mistune.plugins.table import table
 
-from src.config import constants
-
 MAX_MESSAGE_LENGTH = 4096
 
 log = logging.getLogger(__name__)
-
-PROJECT_RUSSIAN_NAMES = {
-    constants.PROJECT_HANGMAN: "Виселица",
-    constants.PROJECT_SIMULATION: "Симуляция",
-    constants.PROJECT_CURRENCY_EXCHANGE: "Обмен валют",
-    constants.PROJECT_TENNIS_SCOREBOARD: "Теннисное табло",
-    constants.PROJECT_WEATHER_VIEWER: "Погода",
-    constants.PROJECT_CLOUD_FILE_STORAGE: "Облачное хранилище файлов",
-    constants.PROJECT_TASK_TRACKER: "Планировщик задач",
-    "other": "Другое",
-}
 
 
 def normalize_github_repository_url(repository_url: str) -> str:
@@ -33,7 +20,10 @@ def normalize_github_repository_url(repository_url: str) -> str:
         candidate = "https://" + candidate
 
     parsed = urlsplit(candidate)
-    if parsed.scheme != "https" or parsed.hostname not in {"github.com", "www.github.com"}:
+    if parsed.scheme != "https" or parsed.hostname not in {
+        "github.com",
+        "www.github.com",
+    }:
         raise ValueError("Not a GitHub repository URL")
 
     parts = parsed.path.strip("/").split("/")
