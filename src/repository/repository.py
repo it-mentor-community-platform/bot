@@ -54,7 +54,7 @@ def update_project_review_prices(prices: list[ProjectReviewPrice]) -> bool:
 def find_project_review_prices(language: str, project: str) -> list[ProjectReviewPrice]:
     query = db.query(
         """
-        SELECT * FROM "Project_review_prices"
+        SELECT project_name, language, mentor_telegram_username, mentor_name, price FROM "Project_review_prices"
         WHERE project_name = $1 AND language = $2
         """,
         project,
