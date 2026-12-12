@@ -64,8 +64,6 @@ def _substitute_project_reviewers(context: PlaceholderContext) -> str:
 
     substitution = ", ".join(reviewers)
 
-    log.info(f"substitution = {substitution}")
-
     if context.format is None:
         return substitution
 

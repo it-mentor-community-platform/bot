@@ -226,7 +226,6 @@ def get_project_review_prices() -> list[ProjectReviewPrice]:
         project = row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX]
 
         if str(project).lower() not in constants.PROJECT_NAMES_RUSSIAN:
-            log.info(f"project {project} not in {constants.PROJECT_NAMES_RUSSIAN}")
             continue
 
         mentor_name, mentor_telegram_username = row[
