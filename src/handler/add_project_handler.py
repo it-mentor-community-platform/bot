@@ -7,13 +7,13 @@ from telegram import ChatMember, Message, MessageEntity, Update
 from telegram.constants import ChatMemberStatus, ParseMode
 from telegram.ext import ContextTypes
 
+from src import placeholder_service
 from src.config import env
 from src.config import constants
 from src.google_sheet import google_sheet_service
+from src.handler import util
 from src.repository import repository
 from src.github import github_client
-from src.handler.util import normalize_github_repository_url
-from src.placeholders_handler import resolve_template
 
 ADD_PROJECT_COMMAND_NAME = "addproject"
 
@@ -110,9 +110,17 @@ async def add_project(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await reply_with_error("Сообщение по заданным критериям не найдено")
         return
 
+    # FIX: ???
     reply_template = reply_template.replace("\\n", "\n")
 
-    reply_message = resolve_template(reply_template, args, student_message)
+    reply_message = placeholder_service.substitue_placeholder(
+        reply_template,
+        placeholder_service.PlaceholderContext(
+            project_name=project_name,
+            project_language=language,
+            format=util.escape_special_chars,
+        ),
+    )
 
     projects_reviews_collection_chat_id = env.PROJECTS_REVIEWS_COLLECTION_CHAT_ID
 
@@ -124,7 +132,7 @@ async def add_project(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if "github.com" in project_link.lower():
         try:
-            project_link = normalize_github_repository_url(project_link)
+            project_link = util.normalize_github_repository_url(project_link)
         except ValueError as e:
             log.warning("Invalid GitHub repository URL %r: %s", project_link, e)
             await reply_with_error("Некорректная ссылка на GitHub репозиторий")
