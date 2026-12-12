@@ -214,31 +214,34 @@ def get_project_review_prices() -> list[ProjectReviewPrice]:
     log.info("Parsing projects reviews prices Google spreadsheet")
 
     projects_review_prices_sheet = google_sheet_client.get_guaranteed_reviews_sheet()
+
+    # Col[Row[Any]]
     rows: list[list[Any]] = projects_review_prices_sheet.get_all_values(
         combine_merged_cells=True
     )
 
     project_review_prices: list[ProjectReviewPrice] = []
 
-    for row in rows:
-        if (
-            row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX]
-            in constants.PROJECT_RUSSIAN_NAMES.values()
-        ):
-            mentor_name, mentor_telegram_username = row[
-                PROJECT_REVIEWS_PRICES_MENTOR_COL_INDEX
-            ].split(" ")
-            languages = row[PROJECT_REVIEWS_PRICES_LANGUAGE_COL_INDEX].split(", ")
-            for language in languages:
-                project_review_prices.append(
-                    ProjectReviewPrice(
-                        project_name=row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX],
-                        language=language.lower(),
-                        mentor_telegram_username=mentor_telegram_username,
-                        mentor_name=mentor_name,
-                        price=row[PROJECT_REVIEWS_PRICES_PRICE_COL_INDEX],
-                    )
+    for _, row in enumerate(rows):
+        project = row[PROJECT_REVIEWS_PRICES_PROJECT_COL_INDEX]
+
+        if project not in constants.PROJECT_RUSSIAN_NAMES.values():
+            continue
+
+        mentor_name, mentor_telegram_username = row[
+            PROJECT_REVIEWS_PRICES_MENTOR_COL_INDEX
+        ].split(" ")
+        languages = row[PROJECT_REVIEWS_PRICES_LANGUAGE_COL_INDEX].split(", ")
+        for language in languages:
+            project_review_prices.append(
+                ProjectReviewPrice(
+                    project_name=project,
+                    language=language.lower(),
+                    mentor_telegram_username=mentor_telegram_username,
+                    mentor_name=mentor_name,
+                    price=row[PROJECT_REVIEWS_PRICES_PRICE_COL_INDEX],
                 )
+            )
 
     return project_review_prices
 
