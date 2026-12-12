@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -8,3 +8,4 @@ class ProjectReviewPrice:
     mentor_telegram_username: str
     mentor_name: str
     price: str
+    id: int | None = field(default=None, kw_only=True)
