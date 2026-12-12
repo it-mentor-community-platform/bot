@@ -11,7 +11,11 @@ from telegram.ext import (
 )
 
 from src.config import logs
-from src.config.env import TELEGRAM_BOT_TOKEN, METRICS_PORT, COMMUNITY_BACKEND_INTEGRATION_ENABLED
+from src.config.env import (
+    TELEGRAM_BOT_TOKEN,
+    METRICS_PORT,
+    COMMUNITY_BACKEND_INTEGRATION_ENABLED,
+)
 from src.custom_filters import EDITED_MESSAGE, MESSAGE_REACTION
 from src.handler.add_project_handler import ADD_PROJECT_COMMAND_NAME, add_project
 from src.handler.ai_handler import (
@@ -99,7 +103,9 @@ async def start_bot() -> None:
     )
     ai_handler = CommandHandler(AI_COMMAND, ask_ai)
     run_tests_handler = CommandHandler(RUN_TESTS_COMMAND_NAME, run_tests)
-    update_review_prices_handler = CommandHandler(UPDATE_REVIEW_PRICE_COMMAND_NAME, update_review_prices)
+    update_review_prices_handler = CommandHandler(
+        UPDATE_REVIEW_PRICE_COMMAND_NAME, update_review_prices
+    )
 
     application.add_handler(add_project_handler)
     application.add_handler(search_interviews_with_question_handler)

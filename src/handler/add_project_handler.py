@@ -10,7 +10,7 @@ from telegram.ext import ContextTypes
 from src.config import env
 from src.config import constants
 from src.google_sheet import google_sheet_service
-from src import repository
+from src.repository import repository
 from src.github import github_client
 from src.handler.util import normalize_github_repository_url
 from src.placeholders_handler import resolve_template
@@ -101,9 +101,7 @@ async def add_project(update: Update, context: ContextTypes.DEFAULT_TYPE):
         student_message is not None
     ), "Replied to message, i.e. student message with project link cannot be None"
 
-    reply_template = repository.find_reply_by_language_and_project(
-        language, project_name
-    )
+    reply_template = repository.find_reply_for(language, project_name)
 
     if reply_template is None:
         log.error(

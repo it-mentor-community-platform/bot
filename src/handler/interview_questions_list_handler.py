@@ -4,7 +4,6 @@ import logging
 from telegram import Update
 from telegram.constants import ParseMode
 from telegram.ext import ContextTypes
-from telegram.error import RetryAfter
 
 from src.google_sheet import google_sheet_service
 from src.google_sheet.dto.interview_question_category_dto import (
@@ -82,8 +81,7 @@ async def list_interview_questions_messages(
             f"{INTERVIEW_QUESTIONS_LIST_COMMAND} was called with non bool argument {generate_q_command}"
         )
         await reply_with_error(
-            f"Команда {INTERVIEW_QUESTIONS_LIST_COMMAND} должна вызываться с двумя параметрами: язык программирования и"
-            f"boolean параметром"
+            f"Команда {INTERVIEW_QUESTIONS_LIST_COMMAND} должна вызываться с двумя параметрами: язык программирования и boolean параметром"
         )
         return
 
@@ -100,7 +98,7 @@ async def list_interview_questions_messages(
         )
         splitted_chunks = util.chunk_string(full_category_message)
 
-        messages.extend(splitted_chunks )
+        messages.extend(splitted_chunks)
 
     log.debug(f"Messages before compressing: {len(messages)}")
 
@@ -114,7 +112,7 @@ async def list_interview_questions_messages(
             text=text,
             parse_mode=ParseMode.MARKDOWN_V2,
             message_thread_id=command_message.message_thread_id,
-            disable_web_page_preview=True
+            disable_web_page_preview=True,
         )
         await asyncio.sleep(1)
 
@@ -162,7 +160,7 @@ def generate_message(
     category: InterviewQuestionCategory,
     questions: list[InterviewQuestion],
     generate_q_command: bool,
-    lang: str
+    lang: str,
 ) -> str:
     message_header = f"[{util.escape_special_chars(category.name)}]({category.link})"
     command_prefix = "qp" if lang.lower() == "python" else "q"
@@ -185,3 +183,4 @@ def generate_message(
     message = message_header + "\n\n" + message_body
 
     return message
+

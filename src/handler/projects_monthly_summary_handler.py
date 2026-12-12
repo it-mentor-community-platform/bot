@@ -4,6 +4,7 @@ from telegram import ChatMember, Message, Update
 from telegram.constants import ChatMemberStatus, ParseMode
 from telegram.ext import ContextTypes
 
+from src.config import constants
 from src.config.env import ADD_PROJECT_ALLOWED_USER_IDS
 from src.google_sheet import google_sheet_service
 from src.handler import util
@@ -95,7 +96,7 @@ async def projects_monthly_summary(update: Update, context: ContextTypes.DEFAULT
 
     projects = sorted(
         projects,
-        key=lambda project: list(util.PROJECT_RUSSIAN_NAMES.keys()).index(
+        key=lambda project: list(constants.PROJECT_RUSSIAN_NAMES.keys()).index(
             project.project_name
         ),
     )
@@ -117,7 +118,7 @@ async def projects_monthly_summary(update: Update, context: ContextTypes.DEFAULT
     project_blocks: list[str] = []
 
     for project, bullets in bullets_by_projects.items():
-        projects_header = f"*{util.PROJECT_RUSSIAN_NAMES[project]}*"
+        projects_header = f"*{constants.PROJECT_RUSSIAN_NAMES[project]}*"
         projects = "\n".join(bullets)
 
         project_block = projects_header + "\n\n" + projects
