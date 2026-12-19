@@ -19,7 +19,7 @@ TEST_RUNNER_PROJECT_NAMES = {
 
 def post_test_run(deploy_base_url: str, project_name: str) -> dto.TestRun | str:
     resp = requests.post(
-        url=f"{env.TEST_RUNNER_URL}/api/tests",
+        url=f"{env.TEST_RUNNER_URL}/api/api-tests-runner/tests",
         headers=headers,
         json={
             "deploy_base_url": deploy_base_url,
@@ -36,7 +36,7 @@ def post_test_run(deploy_base_url: str, project_name: str) -> dto.TestRun | str:
 
 def get_test_run(id: str) -> dto.TestRun | str:
     resp = requests.get(
-        url=f"{env.TEST_RUNNER_URL}/api/tests/{id}",
+        url=f"{env.TEST_RUNNER_URL}/api/api-tests-runner/tests/{id}",
         headers=headers,
     )
     if resp.status_code != 200:
@@ -49,6 +49,11 @@ def get_test_run(id: str) -> dto.TestRun | str:
 def _to_dto(resp: requests.Response) -> dto.TestRun:
     data = resp.json()
 
-    report = data.pop("report", None) or []
+    report = data.pop("report", None)
+    progress = data.pop("progress")
 
-    return dto.TestRun(**data, report=[dto.TestResult(**test) for test in report])
+    return dto.TestRun(
+        **data,
+        progress=dto.TestProgress(**progress),
+        report=[dto.TestResult(**t) for t in report] if report is not None else None,
+    )

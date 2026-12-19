@@ -2,6 +2,14 @@ from dataclasses import dataclass
 
 
 @dataclass
+class TestProgress:
+    total: int = 0
+    passed: int = 0
+    failed: int = 0
+    skipped: int = 0
+
+
+@dataclass
 class TestResult:
     name: str
     status: str
@@ -20,10 +28,7 @@ class TestRun:
     project_name: str
     status: str
     created_at: int
-    total: int = 0
-    passed: int = 0
-    failed: int = 0
-    skipped: int = 0
+    progress: TestProgress
     telegram_username: str | None = None
     telegram_user_id: int | None = None
     github_username: str | None = None
