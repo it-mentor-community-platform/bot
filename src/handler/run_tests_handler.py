@@ -133,8 +133,10 @@ async def run_tests(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 def to_status_message(test_run: dto.TestRun) -> str:
-    executed = test_run.passed + test_run.skipped + test_run.failed
-    total = test_run.total
+    executed = (
+        test_run.progress.passed + test_run.progress.skipped + test_run.progress.failed
+    )
+    total = test_run.progress.total
 
     percents = (executed / total) * 100
 
@@ -148,10 +150,10 @@ def to_status_message(test_run: dto.TestRun) -> str:
     Проект: {test_run.project_name}
     Статус: {test_run.status}
 
-    Всего тестов: {test_run.total}
-    Пройдено: {test_run.passed}
-    Провалено: {test_run.failed}
-    Пропущено: {test_run.skipped}
+    Всего тестов: {test_run.progress.total}
+    Пройдено: {test_run.progress.passed}
+    Провалено: {test_run.progress.failed}
+    Пропущено: {test_run.progress.skipped}
 
     Прогресс: {round(percents, 2)}%
 
@@ -210,17 +212,17 @@ def to_markdown_report(tr: dto.TestRun) -> str:
 
 ID: {tr.id}  
 Status: {tr.status}  
-Tests: {tr.total} total · {tr.passed} passed · {tr.failed} failed · {tr.skipped} skipped  
+Tests: {tr.progress.total} total · {tr.progress.passed} passed · {tr.progress.failed} failed · {tr.progress.skipped} skipped  
 Duration: {tr.completed_at - tr.created_at}s  
 Deploy URL: {tr.deploy_base_url}
 
 ## Summary
 
-| Status     | Count        |
-|------------|--------------|
-| ✅ Passed  | {tr.passed}  |
-| ❌ Failed  | {tr.failed}  |
-| ⏭️ Skipped | {tr.skipped} |
+| Status     | Count                 |
+|------------|-----------------------|
+| ✅ Passed  | {tr.progress.passed}  |
+| ❌ Failed  | {tr.progress.failed}  |
+| ⏭️ Skipped | {tr.progress.skipped} |
 
 ## Test Results
 
